@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getProducts, getOrders, updatePrice, updateStock } from '../api/client'
+import { getProducts, getOrders, updatePrice, updateCostPrice, updateStock } from '../api/client'
 import type { Order, Product } from '../types'
 
 function formatBRL(value: number) {
@@ -17,7 +17,7 @@ function formatDate(iso: string) {
 }
 
 type Tab = 'stock' | 'orders'
-type EditField = 'price' | 'stock'
+type EditField = 'price' | 'cost' | 'stock'
 
 interface EditState {
   productId: string
@@ -55,7 +55,7 @@ export function AdminPage() {
     setEdit({
       productId: product.id,
       field,
-      value: field === 'price' ? String(product.price) : String(product.stock_quantity),
+      value: String(field === 'price' ? product.price : field === 'cost' ? product.cost_price : product.stock_quantity),
     })
   }
 
@@ -68,10 +68,16 @@ export function AdminPage() {
       alert('Valor inválido.')
       return
     }
+    if (edit.field === 'cost' && num === 0) {
+      alert('O preço de custo deve ser maior que zero.')
+      return
+    }
     setSaving(true)
     try {
       if (edit.field === 'price') {
         await updatePrice(edit.productId, num)
+      } else if (edit.field === 'cost') {
+        await updateCostPrice(edit.productId, num)
       } else {
         await updateStock(edit.productId, Math.floor(num))
       }
@@ -189,7 +195,7 @@ export function AdminPage() {
                   </div>
 
                   {/* Editable fields grid */}
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
 
                     {/* Price */}
                     <div className="bg-gray-50 rounded-xl p-3">
@@ -235,6 +241,55 @@ export function AdminPage() {
                             className="text-xs text-rose-500 hover:text-rose-700 hover:underline mt-1 font-medium"
                           >
                             Editar Preço
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Cost */}
+                    <div className="bg-gray-50 rounded-xl p-3">
+                      <p className="text-xs text-gray-500 mb-1 font-medium">Preço de Custo</p>
+                      {isEditing && edit?.field === 'cost' ? (
+                        <>
+                          <div className="flex items-center gap-1">
+                            <span className="text-gray-500 text-sm">R$</span>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              value={edit.value}
+                              onChange={e => setEdit({ ...edit, value: e.target.value })}
+                              onKeyDown={handleKeyDown}
+                              className="w-full border border-rose-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+                              autoFocus
+                            />
+                          </div>
+                          <div className="flex gap-1.5 mt-2">
+                            <button
+                              onClick={saveEdit}
+                              disabled={saving}
+                              className="flex-1 bg-rose-500 disabled:bg-rose-300 text-white text-xs rounded-lg py-1.5 font-medium"
+                            >
+                              {saving ? '...' : 'Salvar'}
+                            </button>
+                            <button
+                              onClick={cancelEdit}
+                              className="flex-1 border border-gray-300 text-gray-600 text-xs rounded-lg py-1.5"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-bold text-gray-800 text-lg tabular-nums">
+                            {formatBRL(product.cost_price)}
+                          </p>
+                          <button
+                            onClick={() => startEdit(product, 'cost')}
+                            className="text-xs text-rose-500 hover:text-rose-700 hover:underline mt-1 font-medium"
+                          >
+                            Editar Custo
                           </button>
                         </>
                       )}

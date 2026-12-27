@@ -104,7 +104,7 @@ function saveBrands(brands: BrandDef[]) {
   localStorage.setItem('korav_brands', JSON.stringify(brands))
 }
 
-type EditField = 'price' | 'stock'
+type EditField = 'price' | 'cost' | 'stock'
 interface EditState { productId: string; field: EditField; value: string }
 
 interface ImportRow {
@@ -184,16 +184,18 @@ export function ProdutosPage() {
   useEffect(() => { load() }, [load])
 
   const startEdit = (p: Product, field: EditField) => {
-    setEdit({ productId: p.id, field, value: field === 'price' ? String(p.price) : String(p.stock_quantity) })
+    setEdit({ productId: p.id, field, value: String(field === 'price' ? p.price : field === 'cost' ? p.cost_price : p.stock_quantity) })
   }
 
   const saveEdit = async () => {
     if (!edit || saving) return
     const num = parseFloat(edit.value)
     if (isNaN(num) || num < 0) return
+    if (edit.field === 'cost' && num === 0) { alert('O preço de custo deve ser maior que zero.'); return }
     setSaving(true)
     try {
       if (edit.field === 'price') await updatePrice(edit.productId, num)
+      else if (edit.field === 'cost') await updateCostPrice(edit.productId, num)
       else await updateStock(edit.productId, Math.floor(num))
       await load()
       setEdit(null)
@@ -317,7 +319,7 @@ export function ProdutosPage() {
     setAdjustDone(0)
     for (const p of targets) {
       try {
-        if (!isNaN(costPct) && costPct !== 0) {
+        if (!isNaN(costPct) && costPct !== 0 && p.cost_price > 0) {
           await updateCostPrice(p.id, Math.round(p.cost_price * (1 + costPct / 100) * 100) / 100)
         }
         if (!isNaN(pricePct) && pricePct !== 0) {
@@ -771,10 +773,17 @@ export function ProdutosPage() {
                 <div className="flex items-center gap-0.5 flex-shrink-0">
                   <button
                     onClick={() => startEdit(product, 'price')}
-                    title="Editar preço"
+                    title="Editar preço de venda"
                     className={`px-2 py-1.5 text-xs font-bold rounded-lg transition-colors ${isEditing && edit?.field === 'price' ? 'text-[#28AEA4] bg-[#28AEA4]/10' : 'text-gray-600 hover:text-[#28AEA4]'}`}
                   >
                     R$
+                  </button>
+                  <button
+                    onClick={() => startEdit(product, 'cost')}
+                    title="Editar preço de custo"
+                    className={`px-2 py-1.5 text-xs font-bold rounded-lg transition-colors ${isEditing && edit?.field === 'cost' ? 'text-[#28AEA4] bg-[#28AEA4]/10' : 'text-gray-600 hover:text-[#28AEA4]'}`}
+                  >
+                    Custo
                   </button>
                   {!product.is_kit && (
                     <button
@@ -802,11 +811,11 @@ export function ProdutosPage() {
               {isEditing && (
                 <div className="mt-3 pt-3 border-t border-[#1a1a1a] flex items-center gap-2">
                   <span className="text-gray-500 text-xs flex-shrink-0">
-                    {edit?.field === 'price' ? 'Novo preço (R$):' : 'Novo estoque:'}
+                    {edit?.field === 'price' ? 'Novo preço de venda (R$):' : edit?.field === 'cost' ? 'Novo preço de custo (R$):' : 'Novo estoque:'}
                   </span>
                   <input
                     type="number"
-                    step={edit?.field === 'price' ? '0.01' : '1'}
+                    step={edit?.field === 'stock' ? '1' : '0.01'}
                     min="0"
                     value={edit?.value ?? ''}
                     onChange={e => setEdit(prev => prev ? { ...prev, value: e.target.value } : null)}

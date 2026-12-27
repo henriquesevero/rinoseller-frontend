@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useLayoutEffect } from 'react'
-import { createProduct, updatePrice, updateStock } from '../api/client'
+import { createProduct, updatePrice, updateCostPrice, updateStock } from '../api/client'
 import type { Client, Product, KitItem } from '../types'
 import { ConfirmModal } from './ConfirmModal'
 import { searchByText } from '../utils/search'
@@ -148,6 +148,10 @@ export function QuoteFormModal({ open, title, submitLabel, savingLabel, clients,
   const [editingPriceId, setEditingPriceId]   = useState<string | null>(null)
   const [editingPriceVal, setEditingPriceVal] = useState('')
   const priceInputRef = useRef<HTMLInputElement>(null)
+
+  // edição de custo no carrinho
+  const [editingCostId, setEditingCostId]   = useState<string | null>(null)
+  const [editingCostVal, setEditingCostVal] = useState('')
 
   const [stockWarning, setStockWarning] = useState('')
   const [stockInputProduct, setStockInputProduct] = useState<Product | null>(null)
@@ -389,6 +393,20 @@ export function QuoteFormModal({ open, title, submitLabel, savingLabel, clients,
     setEditingPriceId(null)
   }
 
+  const confirmEditCost = async (id: string) => {
+    const newCost = parseFloat(editingCostVal.replace(',', '.'))
+    setEditingCostId(null)
+    if (isNaN(newCost) || newCost === products.find(p => p.id === id)?.cost_price) return
+    if (newCost <= 0) { setError('O preço de custo deve ser maior que zero.'); return }
+    setError('')
+    try {
+      await updateCostPrice(id, newCost)
+      setProducts(prev => prev.map(p => p.id === id ? { ...p, cost_price: newCost } : p))
+    } catch {
+      setError('Erro ao salvar o preço de custo. Tente novamente.')
+    }
+  }
+
   const cartSubtotal = cart.reduce((s, e) => s + e.price * e.quantity, 0)
   const discountNum = parseFloat(discountValue.replace(',', '.')) || 0
   const discountAmount = discountType === '%'
@@ -406,7 +424,7 @@ export function QuoteFormModal({ open, title, submitLabel, savingLabel, clients,
     setSelectedClient(''); setClientSearch(''); setCart([]); setNotes('')
     setProdSearch(''); setShowNewProd(false); setNewProd(EMPTY_NEW_PROD)
     setNewProdIsKit(false); setNewProdKitItems([]); setNewProdKitSearch('')
-    setEditingPriceId(null); setError(''); setStockWarning('')
+    setEditingPriceId(null); setEditingCostId(null); setError(''); setStockWarning('')
     setStockInputProduct(null); setKitStockPrompt(null); setKitStockInputs({})
     setPaymentType(''); setInstallments(1)
     setDiscountType(''); setDiscountValue('')
@@ -786,9 +804,40 @@ export function QuoteFormModal({ open, title, submitLabel, savingLabel, clients,
             {/* ── Carrinho ── */}
             {cart.length > 0 && (
               <div className="bg-[#141414] border border-[#1c1c1c] rounded-xl p-4 space-y-2">
-                {cart.map(entry => (
+                {cart.map(entry => {
+                  const product = products.find(p => p.id === entry.product_id)
+                  return (
                   <div key={entry.product_id} className="flex items-center gap-3">
-                    <span className="flex-1 text-sm text-gray-300 truncate">{entry.product_name}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-gray-300 truncate">{entry.product_name}</p>
+                      {/* Custo unitário editável */}
+                      {product && (editingCostId === entry.product_id ? (
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <span className="text-gray-600 text-xs flex-shrink-0">custo R$</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={editingCostVal}
+                            onChange={e => setEditingCostVal(e.target.value)}
+                            onFocus={e => e.target.select()}
+                            onBlur={() => confirmEditCost(entry.product_id)}
+                            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+                            className="w-20 bg-[#1c1c1c] border border-[#28AEA4]/40 text-white rounded-lg px-2 py-1 text-xs focus:outline-none"
+                            autoFocus
+                          />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => { setEditingCostId(entry.product_id); setEditingCostVal(String(product.cost_price)) }}
+                          title="Clique para editar o preço de custo unitário"
+                          className="text-xs text-gray-600 hover:text-[#28AEA4] transition-colors"
+                        >
+                          custo un. {fmt(product.cost_price)} <span className="text-[10px] opacity-60">✎</span>
+                        </button>
+                      ))}
+                    </div>
                     <div className="flex items-center gap-1.5">
                       <button onClick={() => updateQty(entry.product_id, entry.quantity - 1)} className="w-6 h-6 rounded-lg bg-[#1c1c1c] text-gray-400 hover:text-white text-sm leading-none">−</button>
                       <span className="w-6 text-center text-white text-sm">{entry.quantity}</span>
@@ -822,7 +871,8 @@ export function QuoteFormModal({ open, title, submitLabel, savingLabel, clients,
                       </button>
                     )}
                   </div>
-                ))}
+                  )
+                })}
                 <div className="pt-2 border-t border-[#1c1c1c] space-y-1.5">
                   {/* Desconto */}
                   <div className="flex items-center gap-2">
