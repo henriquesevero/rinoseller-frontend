@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'RinoSeller',
         short_name: 'RinoSeller',
         description: 'Portal de gestão para vendedores e distribuidores RinoSeller',
-        theme_color: '#28AEA4',
-        background_color: '#0f0f0f',
+        theme_color: '#f5f5f7',
+        background_color: '#f5f5f7',
         display: 'standalone',
         start_url: '/dashboard',
         scope: '/',
@@ -26,6 +26,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        navigateFallbackDenylist: [/^\/c\//, /^\/api\//],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {
@@ -45,11 +46,11 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: process.env.API_URL ?? 'http://localhost:8080',
         changeOrigin: true,
       },
       '/c': {
-        target: 'http://localhost:8080',
+        target: process.env.API_URL ?? 'http://localhost:8080',
         changeOrigin: true,
       },
     },

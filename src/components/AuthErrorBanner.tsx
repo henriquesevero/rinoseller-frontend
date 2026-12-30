@@ -47,25 +47,25 @@ export function AuthErrorBanner({ code, message, email }: AuthErrorBannerProps) 
   if (code === 'email_not_verified' || code === 'email_already_registered') {
     const title = code === 'email_not_verified' ? 'Confirme seu e-mail' : 'Este e-mail já está cadastrado'
     return (
-      <div className="bg-[#28AEA4]/10 border border-[#28AEA4]/30 rounded-xl px-4 py-3.5 text-center space-y-2.5">
-        <div className="flex items-center justify-center gap-2 text-[#6edbd5]">
+      <div className="bg-accent/10 rounded-xl px-4 py-3.5 text-center space-y-2.5">
+        <div className="flex items-center justify-center gap-2 text-accent">
           {ICON_MAIL}
           <p className="font-semibold text-sm">{title}</p>
         </div>
-        <p className="text-gray-400 text-xs leading-relaxed">
+        <p className="text-muted text-xs leading-relaxed">
           {code === 'email_not_verified'
             ? 'Falta confirmar o e-mail enviado no cadastro para liberar o acesso.'
             : 'Se ainda não confirmou o e-mail, finalize a ativação ou entre na sua conta.'}
         </p>
 
         {resendState === 'sent' ? (
-          <p className="text-[#6edbd5] text-xs font-medium">Link reenviado! Confira sua caixa de entrada.</p>
+          <p className="text-accent text-xs font-medium">Link reenviado! Confira sua caixa de entrada.</p>
         ) : (
           <button
             type="button"
             onClick={handleResend}
             disabled={resendState === 'sending' || !email}
-            className="text-[#28AEA4] hover:text-[#3cbdb6] disabled:opacity-50 text-xs font-semibold transition-colors"
+            className="text-accent hover:text-accent disabled:opacity-50 text-xs font-semibold transition-colors"
           >
             {resendState === 'sending' ? 'Enviando...' : 'Reenviar e-mail de confirmação'}
           </button>
@@ -73,9 +73,9 @@ export function AuthErrorBanner({ code, message, email }: AuthErrorBannerProps) 
 
         {code === 'email_already_registered' && (
           <div className="flex items-center justify-center gap-3 pt-1">
-            <Link to="/login" className="text-gray-500 hover:text-gray-300 text-xs transition-colors">Entrar</Link>
-            <span className="text-gray-700 text-xs">·</span>
-            <Link to="/esqueci-senha" className="text-gray-500 hover:text-gray-300 text-xs transition-colors">Esqueci minha senha</Link>
+            <Link to="/login" className="text-subtle hover:text-ink text-sm transition-colors">Entrar</Link>
+            <span className="text-subtle text-xs">·</span>
+            <Link to="/esqueci-senha" className="text-subtle hover:text-ink text-sm transition-colors">Esqueci minha senha</Link>
           </div>
         )}
       </div>
@@ -84,12 +84,12 @@ export function AuthErrorBanner({ code, message, email }: AuthErrorBannerProps) 
 
   if (code === 'account_inactive') {
     return (
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3.5 text-center space-y-1.5">
-        <div className="flex items-center justify-center gap-2 text-amber-400">
+      <div className="bg-warn/10 rounded-xl px-4 py-3.5 text-center space-y-1.5">
+        <div className="flex items-center justify-center gap-2 text-warn">
           {ICON_LOCK}
           <p className="font-semibold text-sm">Conta desativada</p>
         </div>
-        <p className="text-gray-400 text-xs leading-relaxed">
+        <p className="text-muted text-xs leading-relaxed">
           Fale com o administrador do sistema para reativar seu acesso.
         </p>
       </div>
@@ -100,12 +100,12 @@ export function AuthErrorBanner({ code, message, email }: AuthErrorBannerProps) 
   const desc  = code === 'invalid_credentials' ? 'Verifique os dados e tente novamente.' : message
 
   return (
-    <div className="bg-red-950/40 border border-red-800/40 rounded-xl px-4 py-3.5 text-center space-y-1.5">
-      <div className="flex items-center justify-center gap-2 text-red-400">
+    <div className="bg-danger/10 rounded-xl px-4 py-3.5 text-center space-y-1.5">
+      <div className="flex items-center justify-center gap-2 text-danger">
         {ICON_ALERT}
         <p className="font-semibold text-sm">{title}</p>
       </div>
-      <p className="text-red-300/70 text-xs leading-relaxed">{desc}</p>
+      <p className="text-danger text-xs leading-relaxed">{desc}</p>
     </div>
   )
 }

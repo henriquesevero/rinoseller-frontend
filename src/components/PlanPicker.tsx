@@ -35,34 +35,34 @@ export function PlanPicker({ value, onChange, includeTrial = true }: PlanPickerP
             onClick={() => onChange(p.id)}
             className={`w-full text-left rounded-xl border px-4 py-3.5 transition-all ${
               selected
-                ? 'border-[#28AEA4] bg-[#28AEA4]/10'
-                : 'border-[#2a2a2a] bg-[#171717] hover:border-[#3a3a3a]'
+                ? 'border-accent bg-accent/10'
+                : 'border-line bg-alt hover:border-line'
             }`}
           >
             <div className="flex items-center gap-3">
               <div className={`flex-shrink-0 w-4 h-4 rounded-full border flex items-center justify-center ${
-                selected ? 'border-[#28AEA4] bg-[#28AEA4]' : 'border-[#3a3a3a]'
+                selected ? 'border-accent bg-accent' : 'border-line'
               }`}>
                 {selected && (
-                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-onaccent" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 )}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className={`text-sm font-bold ${selected ? 'text-[#28AEA4]' : 'text-white'}`}>{p.name}</p>
+                  <p className={`text-sm font-medium ${selected ? 'text-accent' : 'text-ink'}`}>{p.name}</p>
                   {p.highlight && (
-                    <span className="text-[9px] font-bold uppercase tracking-wider bg-[#28AEA4] text-white px-1.5 py-0.5 rounded">
+                    <span className="text-xs font-medium bg-accent text-onaccent px-1.5 py-0.5 rounded">
                       Popular
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{p.desc}</p>
+                <p className="text-xs text-subtle mt-0.5 leading-relaxed">{p.desc}</p>
               </div>
               <div className="flex-shrink-0 text-right">
-                <p className={`text-sm font-extrabold whitespace-nowrap ${selected ? 'text-[#28AEA4]' : 'text-white'}`}>
-                  {p.price}<span className="text-xs font-normal text-gray-500">{p.period}</span>
+                <p className={`text-sm font-medium whitespace-nowrap ${selected ? 'text-accent' : 'text-ink'}`}>
+                  {p.price}<span className="text-xs font-normal text-subtle">{p.period}</span>
                 </p>
               </div>
             </div>

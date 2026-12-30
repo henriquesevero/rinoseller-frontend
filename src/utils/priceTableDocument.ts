@@ -7,6 +7,8 @@ function fmt(v: number) {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
+const escapeHtml = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
+
 // ── CSS ───────────────────────────────────────────────────────────────────────
 
 const DOC_CSS = `
@@ -39,7 +41,7 @@ function buildBodyContent(products: Product[], brandLabel: string): string {
 
   const rows = sorted.map(p => `
     <tr>
-      <td class="prod-name">${p.name}</td>
+      <td class="prod-name">${escapeHtml(p.name)}</td>
       <td class="r prod-price">${fmt(p.price)}</td>
     </tr>
   `).join('')
@@ -48,7 +50,7 @@ function buildBodyContent(products: Product[], brandLabel: string): string {
   <div class="wrap">
     <div class="hero">
       <div class="hero-eyebrow">Tabela de Preços</div>
-      <div class="hero-brand">${brandLabel}</div>
+      <div class="hero-brand">${escapeHtml(brandLabel)}</div>
       <div class="hero-sub">Atualizada em ${dateLabel}</div>
     </div>
     <div class="body">
@@ -167,41 +169,18 @@ export async function downloadPriceTablePDF(products: Product[], brandLabel: str
   URL.revokeObjectURL(blobUrl)
 }
 
-// Envia a tabela direto, sem escolher cliente (igual ao botão de WhatsApp dos pedidos de venda):
-// no celular abre o seletor nativo de compartilhamento já com o PDF; no desktop baixa o PDF
-// e abre o WhatsApp para o vendedor escolher a conversa e anexar o arquivo.
-export async function sharePriceTableWhatsApp(products: Product[], brandLabel: string): Promise<void> {
-  const fileName = `tabela-precos-${slug(brandLabel)}.pdf`
-  const message  = `Olá! Segue a tabela de preços de ${brandLabel}.`
+export const canShareFiles = () =>
+  !!navigator.share && typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'a.pdf', { type: 'application/pdf' })] })
 
-  let pdfBlob: Blob
+// Abre o compartilhamento do aparelho já com o PDF; fechar sem enviar não é erro.
+export async function sharePriceTable(products: Product[], brandLabel: string): Promise<void> {
+  const pdfBlob = await generatePDFBlob(products, brandLabel)
+  const file = new File([pdfBlob], `tabela-precos-${slug(brandLabel)}.pdf`, { type: 'application/pdf' })
   try {
-    pdfBlob = await generatePDFBlob(products, brandLabel)
-  } catch {
-    throw new Error('Não foi possível gerar o PDF.')
+    await navigator.share({ title: `Tabela de Preços — ${brandLabel}`, text: `Olá! Segue a tabela de preços de ${brandLabel}.`, files: [file] })
+  } catch (e) {
+    if ((e as Error).name !== 'AbortError') throw new Error('Não foi possível compartilhar. Baixe o PDF e envie pelo WhatsApp.')
   }
-
-  const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' })
-
-  if (
-    navigator.share &&
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ files: [pdfFile] })
-  ) {
-    try {
-      await navigator.share({ title: `Tabela de Preços — ${brandLabel}`, text: message, files: [pdfFile] })
-      return
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return
-    }
-  }
-
-  const blobUrl = URL.createObjectURL(pdfBlob)
-  const link    = document.createElement('a')
-  link.href     = blobUrl
-  link.download = fileName
-  link.click()
-  URL.revokeObjectURL(blobUrl)
 }
 
 export interface SendResult { ok: Client[]; failed: { client: Client; error: string }[] }
@@ -224,47 +203,4 @@ export async function sendPriceTableEmailToMany(products: Product[], brandLabel:
     }
   }
   return result
-}
-
-// Gera a tabela, baixa o PDF e abre o WhatsApp Web para cada cliente selecionado.
-export async function sharePriceTableWhatsAppToMany(products: Product[], brandLabel: string, recipients: Client[]): Promise<void> {
-  const pdfBlob = await generatePDFBlob(products, brandLabel)
-  const fileName = `tabela-precos-${slug(brandLabel)}.pdf`
-
-  const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' })
-
-  // Mobile: Web Share API com arquivo (deixa o usuário escolher o contato no WhatsApp)
-  if (
-    navigator.share &&
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ files: [pdfFile] })
-  ) {
-    try {
-      await navigator.share({
-        title: `Tabela de Preços — ${brandLabel}`,
-        text: `Segue a tabela de preços de ${brandLabel}.`,
-        files: [pdfFile],
-      })
-      return
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return
-    }
-  }
-
-  // Desktop: baixa o PDF e abre WhatsApp Web por cliente com mensagem pré-preenchida
-  const blobUrl = URL.createObjectURL(pdfBlob)
-  const link    = document.createElement('a')
-  link.href     = blobUrl
-  link.download = fileName
-  link.click()
-  URL.revokeObjectURL(blobUrl)
-
-  recipients.forEach((client, i) => {
-    const phone = client.phone?.replace(/\D/g, '') ?? ''
-    const msg   = `Olá, ${client.name}! Segue a tabela de preços de ${brandLabel} (arquivo já baixado, é só anexar aqui).`
-    const waUrl = phone
-      ? `https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`
-      : `https://wa.me/?text=${encodeURIComponent(msg)}`
-    setTimeout(() => window.open(waUrl, '_blank'), 600 + i * 400)
-  })
 }

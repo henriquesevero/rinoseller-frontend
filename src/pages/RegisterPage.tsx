@@ -15,7 +15,7 @@ const STEPS = [
   {
     n: '2',
     title: 'Cadastre seus clientes e produtos',
-    desc: 'Adicione seu catálogo e sua base de clientes em minutos.',
+    desc: 'Adicione seus produtos e sua base de clientes em minutos.',
   },
   {
     n: '3',
@@ -78,7 +78,7 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-dvh flex">
 
       {/* ── Lado esquerdo — passo a passo ── */}
       <div className="hidden lg:flex flex-col justify-between w-[480px] flex-shrink-0 bg-[#28AEA4] px-14 py-12 relative overflow-hidden">
@@ -91,13 +91,13 @@ export function RegisterPage() {
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
             </svg>
           </div>
-          <span className="font-bold text-white text-base">RinoSeller</span>
+          <span className="text-xl font-medium tracking-[-0.04em] text-white">RinoSeller</span>
         </Link>
 
         {/* Conteúdo central */}
         <div className="relative z-10">
-          <p className="text-xs font-bold text-white/60 uppercase tracking-[0.2em] mb-4">Comece agora</p>
-          <h2 className="text-2xl font-extrabold text-white leading-snug mb-10">
+          <p className="text-sm text-white/90 mb-4">Comece agora</p>
+          <h2 className="text-3xl font-medium tracking-[-0.04em] text-white leading-snug mb-10">
             Comece gratuitamente<br />em menos de 2 minutos.
           </h2>
 
@@ -106,15 +106,15 @@ export function RegisterPage() {
               <div key={s.n} className="flex gap-4">
                 <div className="flex flex-col items-center">
                   <div className="w-8 h-8 rounded-full bg-white/20 border border-white/40 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-extrabold text-white">{s.n}</span>
+                    <span className="text-xs font-medium text-white">{s.n}</span>
                   </div>
                   {i < STEPS.length - 1 && (
                     <div className="w-px flex-1 mt-2 bg-gradient-to-b from-white/30 to-transparent min-h-[28px]" />
                   )}
                 </div>
                 <div className="pb-2">
-                  <p className="text-sm font-semibold text-white mb-1">{s.title}</p>
-                  <p className="text-xs text-white/60 leading-relaxed">{s.desc}</p>
+                  <p className="text-[15px] font-medium text-white mb-1">{s.title}</p>
+                  <p className="text-sm text-white/90 leading-relaxed">{s.desc}</p>
                 </div>
               </div>
             ))}
@@ -127,9 +127,9 @@ export function RegisterPage() {
       </div>
 
       {/* ── Lado direito — formulário ── */}
-      <div className="flex-1 bg-[#0a0a0a] flex items-center justify-center p-6">
+      <div className="flex-1 bg-bg flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-300 transition-colors mb-6">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-subtle hover:text-ink transition-colors mb-6">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
             </svg>
@@ -137,13 +137,13 @@ export function RegisterPage() {
           </Link>
 
           <div className="mb-8">
-            <h1 className="text-2xl font-extrabold text-white mb-1">
+            <h1 className="text-[28px] leading-tight font-medium tracking-[-0.04em] text-ink mb-1">
               {step === 'form' && 'Criar conta'}
               {step === 'plan' && 'Escolha como começar'}
               {step === 'card' && 'Dados de pagamento'}
               {step === 'success' && 'Tudo certo!'}
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-subtle">
               {step === 'form' && 'Preencha os dados abaixo para começar.'}
               {step === 'plan' && 'Teste grátis por 3 dias ou assine um plano agora.'}
               {step === 'card' && 'Simulação de cobrança — nenhum dado real é necessário aqui.'}
@@ -152,10 +152,10 @@ export function RegisterPage() {
           </div>
 
           {step === 'form' && (
-            <div className="bg-[#0f0f0f] border border-[#222222] rounded-2xl p-8">
+            <div className="bg-surface border border-white/60 dark:border-line shadow-card rounded-3xl p-6 sm:p-7">
               <form onSubmit={handleFormSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-[0.2em] mb-2">
+                  <label className="block text-[13px] font-medium text-muted mb-1.5">
                     Seu nome
                   </label>
                   <input
@@ -164,11 +164,11 @@ export function RegisterPage() {
                     onChange={e => setName(e.target.value)}
                     placeholder="Nome completo"
                     autoComplete="name"
-                    className="w-full bg-[#171717] border border-[#2a2a2a] focus:border-[#28AEA4] text-white rounded-xl px-4 py-3 text-sm outline-none transition-all placeholder-gray-700"
+                    className="w-full h-12 bg-alt border border-line focus:border-accent text-ink rounded-xl px-3.5 text-[15px] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-[0.2em] mb-2">
+                  <label className="block text-[13px] font-medium text-muted mb-1.5">
                     E-mail
                   </label>
                   <input
@@ -177,11 +177,11 @@ export function RegisterPage() {
                     onChange={e => setEmail(e.target.value)}
                     placeholder="seu@email.com"
                     autoComplete="email"
-                    className="w-full bg-[#171717] border border-[#2a2a2a] focus:border-[#28AEA4] text-white rounded-xl px-4 py-3 text-sm outline-none transition-all placeholder-gray-700"
+                    className="w-full h-12 bg-alt border border-line focus:border-accent text-ink rounded-xl px-3.5 text-[15px] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-[0.2em] mb-2">
+                  <label className="block text-[13px] font-medium text-muted mb-1.5">
                     Senha
                   </label>
                   <PasswordInput
@@ -192,7 +192,7 @@ export function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-[0.2em] mb-2">
+                  <label className="block text-[13px] font-medium text-muted mb-1.5">
                     Confirmar senha
                   </label>
                   <PasswordInput
@@ -203,7 +203,7 @@ export function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-[0.2em] mb-2">
+                  <label className="block text-[13px] font-medium text-muted mb-1.5">
                     Código de acesso
                   </label>
                   <input
@@ -212,9 +212,9 @@ export function RegisterPage() {
                     onChange={e => setAccessCode(e.target.value)}
                     placeholder="fornecido por quem te convidou"
                     autoComplete="off"
-                    className="w-full bg-[#171717] border border-[#2a2a2a] focus:border-[#28AEA4] text-white rounded-xl px-4 py-3 text-sm outline-none transition-all placeholder-gray-700"
+                    className="w-full h-12 bg-alt border border-line focus:border-accent text-ink rounded-xl px-3.5 text-[15px] outline-none"
                   />
-                  <p className="text-[10px] text-gray-600 mt-1.5">Estamos em fase de testes — o cadastro é só por convite.</p>
+                  <p className="text-xs text-subtle mt-1.5">Estamos em fase de testes — o cadastro é só por convite.</p>
                 </div>
 
                 {error && <AuthErrorBanner code={errorCode} message={error} email={email.trim()} />}
@@ -222,7 +222,7 @@ export function RegisterPage() {
                 <button
                   type="submit"
                   disabled={!name || !email || !password || !confirm || !accessCode}
-                  className="w-full bg-[#28AEA4] hover:bg-[#3cbdb6] active:bg-[#1d9992] disabled:bg-[#0c5a55] disabled:text-[#6edbd5] text-white font-bold py-3.5 rounded-xl transition-all text-sm tracking-[0.15em] uppercase mt-2"
+                  className="w-full bg-accent hover:opacity-90 disabled:opacity-40 text-onaccent font-medium py-3 rounded-full transition text-[15px] text-center mt-2"
                 >
                   Continuar
                 </button>
@@ -231,7 +231,7 @@ export function RegisterPage() {
           )}
 
           {step === 'plan' && (
-            <div className="bg-[#0f0f0f] border border-[#222222] rounded-2xl p-8">
+            <div className="bg-surface border border-white/60 dark:border-line shadow-card rounded-3xl p-6 sm:p-7">
               <PlanPicker value={plan} onChange={setPlan} />
 
               {error && <div className="mt-4"><AuthErrorBanner code={errorCode} message={error} email={email.trim()} /></div>}
@@ -240,7 +240,7 @@ export function RegisterPage() {
                 type="button"
                 onClick={handlePlanContinue}
                 disabled={!plan || loading}
-                className="w-full bg-[#28AEA4] hover:bg-[#3cbdb6] active:bg-[#1d9992] disabled:bg-[#0c5a55] disabled:text-[#6edbd5] text-white font-bold py-3.5 rounded-xl transition-all text-sm tracking-[0.15em] uppercase mt-6"
+                className="w-full bg-accent hover:opacity-90 disabled:opacity-40 text-onaccent font-medium py-3 rounded-full transition text-[15px] text-center mt-6"
               >
                 {loading ? 'Criando conta...' : 'Continuar'}
               </button>
@@ -248,7 +248,7 @@ export function RegisterPage() {
                 type="button"
                 onClick={() => setStep('form')}
                 disabled={loading}
-                className="w-full text-center text-gray-600 hover:text-gray-400 text-xs transition-colors pt-3"
+                className="w-full text-center text-subtle hover:text-ink text-sm transition-colors pt-3"
               >
                 ← Voltar
               </button>
@@ -266,23 +266,23 @@ export function RegisterPage() {
           )}
 
           {step === 'success' && (
-            <div className="bg-[#0f0f0f] border border-[#222222] rounded-2xl p-8 text-center">
-              <div className="w-12 h-12 rounded-full bg-[#28AEA4]/10 border border-[#28AEA4]/30 flex items-center justify-center mx-auto mb-5">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#28AEA4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="bg-surface border border-white/60 dark:border-line shadow-card rounded-3xl p-6 sm:p-7 text-center">
+              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-5">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-accent" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="2" y="4" width="20" height="16" rx="2" />
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
               </div>
-              <h2 className="text-lg font-bold text-white mb-2">Confira seu e-mail</h2>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                Enviamos um link de confirmação para <span className="text-gray-300">{email}</span>.
+              <h2 className="text-lg font-medium text-ink mb-2">Confira seu e-mail</h2>
+              <p className="text-sm text-subtle leading-relaxed">
+                Enviamos um link de confirmação para <span className="text-ink">{email}</span>.
                 Clique nele para ativar sua conta e poder entrar.
               </p>
             </div>
           )}
 
           <div className="mt-5 text-center">
-            <Link to="/login" className="text-gray-600 hover:text-gray-400 text-xs transition-colors">
+            <Link to="/login" className="text-subtle hover:text-ink text-sm transition-colors">
               ← Já tenho conta, quero entrar
             </Link>
           </div>

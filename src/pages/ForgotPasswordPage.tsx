@@ -85,8 +85,8 @@ export function ForgotPasswordPage() {
       subtitle={subtitle}
       leftContent={
         <>
-          <p className="text-xs font-bold text-white/60 uppercase tracking-[0.2em] mb-4">Recuperação de senha</p>
-          <h2 className="text-2xl font-extrabold text-white leading-snug mb-10">
+          <p className="text-sm text-white/75 mb-4">Recuperação de senha</p>
+          <h2 className="text-3xl font-medium tracking-[-0.04em] text-white leading-snug mb-10">
             Recupere o acesso<br />à sua conta em poucos passos.
           </h2>
           <div className="space-y-8">
@@ -94,15 +94,15 @@ export function ForgotPasswordPage() {
               <div key={s.n} className="flex gap-4">
                 <div className="flex flex-col items-center">
                   <div className="w-8 h-8 rounded-full bg-white/20 border border-white/40 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-extrabold text-white">{s.n}</span>
+                    <span className="text-xs font-medium text-white">{s.n}</span>
                   </div>
                   {i < STEPS.length - 1 && (
                     <div className="w-px flex-1 mt-2 bg-gradient-to-b from-white/30 to-transparent min-h-[28px]" />
                   )}
                 </div>
                 <div className="pb-2">
-                  <p className="text-sm font-semibold text-white mb-1">{s.title}</p>
-                  <p className="text-xs text-white/60 leading-relaxed">{s.desc}</p>
+                  <p className="text-[15px] font-medium text-white mb-1">{s.title}</p>
+                  <p className="text-sm text-white/75 leading-relaxed">{s.desc}</p>
                 </div>
               </div>
             ))}
@@ -111,7 +111,7 @@ export function ForgotPasswordPage() {
       }
       footer={
         step !== 'done' && (
-          <Link to="/login" className="text-gray-600 hover:text-gray-400 text-xs transition-colors">
+          <Link to="/login" className="text-subtle hover:text-ink text-sm transition-colors">
             ← Voltar para o login
           </Link>
         )
@@ -120,7 +120,7 @@ export function ForgotPasswordPage() {
       {step === 'email' && (
         <form onSubmit={handleSendCode} className="space-y-4">
           <div>
-            <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-[0.2em] mb-2">
+            <label className="block text-[13px] font-medium text-muted mb-1.5">
               E-mail cadastrado
             </label>
             <input
@@ -129,20 +129,20 @@ export function ForgotPasswordPage() {
               onChange={e => setEmail(e.target.value)}
               placeholder="seu@email.com"
               autoComplete="email"
-              className="w-full bg-[#171717] border border-[#2a2a2a] focus:border-[#28AEA4] text-white rounded-xl px-4 py-3 text-sm outline-none transition-all placeholder-gray-700"
+              className="w-full h-12 bg-alt border border-line focus:border-accent text-ink rounded-xl px-3.5 text-[15px] outline-none"
             />
           </div>
 
           {error && (
-            <div className="bg-red-950/40 border border-red-800/40 rounded-xl px-4 py-2.5 text-center">
-              <p className="text-red-400 text-sm">{error}</p>
+            <div className="bg-danger/10 rounded-xl px-4 py-2.5 text-center">
+              <p className="text-danger text-sm">{error}</p>
             </div>
           )}
 
           <button
             type="submit"
             disabled={loading || !email}
-            className="w-full bg-[#28AEA4] hover:bg-[#3cbdb6] active:bg-[#1d9992] disabled:bg-[#0c5a55] disabled:text-[#6edbd5] text-white font-bold py-3.5 rounded-xl transition-all text-sm tracking-[0.15em] uppercase mt-2"
+            className="w-full bg-accent hover:opacity-90 disabled:opacity-40 text-onaccent font-medium py-3 rounded-full transition text-[15px] text-center mt-2"
           >
             {loading ? 'Enviando...' : 'Enviar código'}
           </button>
@@ -151,8 +151,8 @@ export function ForgotPasswordPage() {
 
       {step === 'code' && (
         <div className="space-y-4">
-          <p className="text-gray-500 text-sm text-center leading-relaxed">
-            Cole ou digite o código de 6 dígitos enviado para <span className="text-gray-300">{email}</span>.
+          <p className="text-subtle text-sm text-center leading-relaxed">
+            Cole ou digite o código de 6 dígitos enviado para <span className="text-ink">{email}</span>.
           </p>
 
           <input
@@ -162,12 +162,12 @@ export function ForgotPasswordPage() {
             placeholder="000000"
             maxLength={6}
             autoFocus
-            className="w-full bg-[#171717] border border-[#2a2a2a] focus:border-[#28AEA4] text-white rounded-xl px-4 py-3 text-sm outline-none transition-all placeholder-gray-700 tracking-[0.3em] text-center font-mono"
+            className="w-full h-12 bg-alt border border-line focus:border-accent text-ink rounded-xl px-3.5 text-[15px] outline-none tracking-[0.3em] text-center font-mono"
           />
 
           {error && (
-            <div className="bg-red-950/40 border border-red-800/40 rounded-xl px-4 py-2.5 text-center">
-              <p className="text-red-400 text-sm">{error}</p>
+            <div className="bg-danger/10 rounded-xl px-4 py-2.5 text-center">
+              <p className="text-danger text-sm">{error}</p>
             </div>
           )}
 
@@ -175,7 +175,7 @@ export function ForgotPasswordPage() {
             type="button"
             onClick={() => setStep('password')}
             disabled={code.length !== 6}
-            className="w-full bg-[#28AEA4] hover:bg-[#3cbdb6] active:bg-[#1d9992] disabled:bg-[#0c5a55] disabled:text-[#6edbd5] text-white font-bold py-3.5 rounded-xl transition-all text-sm tracking-[0.15em] uppercase mt-2"
+            className="w-full bg-accent hover:opacity-90 disabled:opacity-40 text-onaccent font-medium py-3 rounded-full transition text-[15px] text-center mt-2"
           >
             Continuar
           </button>
@@ -183,7 +183,7 @@ export function ForgotPasswordPage() {
           <button
             type="button"
             onClick={() => { setStep('email'); setCode(''); setError('') }}
-            className="block w-full text-center text-gray-600 hover:text-gray-400 text-xs transition-colors"
+            className="block w-full text-center text-subtle hover:text-ink text-sm transition-colors"
           >
             ← Usar outro e-mail
           </button>
@@ -193,7 +193,7 @@ export function ForgotPasswordPage() {
       {step === 'password' && (
         <form onSubmit={handleResetPassword} className="space-y-4">
           <div>
-            <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-[0.2em] mb-2">
+            <label className="block text-[13px] font-medium text-muted mb-1.5">
               Nova senha
             </label>
             <PasswordInput
@@ -204,7 +204,7 @@ export function ForgotPasswordPage() {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-[0.2em] mb-2">
+            <label className="block text-[13px] font-medium text-muted mb-1.5">
               Confirmar nova senha
             </label>
             <PasswordInput
@@ -216,15 +216,15 @@ export function ForgotPasswordPage() {
           </div>
 
           {error && (
-            <div className="bg-red-950/40 border border-red-800/40 rounded-xl px-4 py-2.5 text-center">
-              <p className="text-red-400 text-sm">{error}</p>
+            <div className="bg-danger/10 rounded-xl px-4 py-2.5 text-center">
+              <p className="text-danger text-sm">{error}</p>
             </div>
           )}
 
           <button
             type="submit"
             disabled={loading || !password || !confirm}
-            className="w-full bg-[#28AEA4] hover:bg-[#3cbdb6] active:bg-[#1d9992] disabled:bg-[#0c5a55] disabled:text-[#6edbd5] text-white font-bold py-3.5 rounded-xl transition-all text-sm tracking-[0.15em] uppercase mt-2"
+            className="w-full bg-accent hover:opacity-90 disabled:opacity-40 text-onaccent font-medium py-3 rounded-full transition text-[15px] text-center mt-2"
           >
             {loading ? 'Salvando...' : 'Salvar nova senha'}
           </button>
@@ -232,7 +232,7 @@ export function ForgotPasswordPage() {
           <button
             type="button"
             onClick={() => { setStep('code'); setError('') }}
-            className="block w-full text-center text-gray-600 hover:text-gray-400 text-xs transition-colors"
+            className="block w-full text-center text-subtle hover:text-ink text-sm transition-colors"
           >
             ← Voltar
           </button>
@@ -241,13 +241,13 @@ export function ForgotPasswordPage() {
 
       {step === 'done' && (
         <div className="text-center space-y-4">
-          <div className="w-14 h-14 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center mx-auto">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6edbd5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-14 h-14 rounded-full bg-success/10 flex items-center justify-center mx-auto">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-success" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12" />
             </svg>
           </div>
-          <p className="text-white font-semibold">Senha redefinida!</p>
-          <p className="text-gray-500 text-sm">Redirecionando para o login...</p>
+          <p className="text-ink font-semibold">Senha redefinida!</p>
+          <p className="text-subtle text-sm">Redirecionando para o login...</p>
         </div>
       )}
     </AuthLayout>

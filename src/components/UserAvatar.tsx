@@ -16,10 +16,10 @@ export function UserAvatar({ name, email, size, className = '' }: UserAvatarProp
   if (!url || failed) {
     return (
       <div
-        className={`rounded-full bg-[#28AEA4]/15 border border-[#28AEA4]/30 flex items-center justify-center flex-shrink-0 ${className}`}
+        className={`rounded-full bg-accent/15 border border-accent/30 flex items-center justify-center flex-shrink-0 ${className}`}
         style={{ width: size, height: size }}
       >
-        <span className="text-[#28AEA4] font-bold" style={{ fontSize: size * 0.4 }}>{initial}</span>
+        <span className="text-accent font-medium" style={{ fontSize: size * 0.4 }}>{initial}</span>
       </div>
     )
   }
@@ -29,7 +29,7 @@ export function UserAvatar({ name, email, size, className = '' }: UserAvatarProp
       src={url}
       onError={() => setFailed(true)}
       alt={name ?? 'avatar'}
-      className={`rounded-full object-cover flex-shrink-0 border border-[#28AEA4]/30 ${className}`}
+      className={`rounded-full object-cover flex-shrink-0 border border-accent/30 ${className}`}
       style={{ width: size, height: size }}
     />
   )

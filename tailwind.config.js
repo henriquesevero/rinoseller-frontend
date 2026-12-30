@@ -1,27 +1,32 @@
 /** @type {import('tailwindcss').Config} */
+const token = name => `rgb(var(--${name}) / <alpha-value>)`
+
 export default {
   darkMode: 'class',
-  content: [
-    './index.html',
-    './src/**/*.{js,ts,jsx,tsx}',
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        brand: {
-          50:  '#fff1f2',
-          100: '#ffe4e6',
-          500: '#f43f5e',
-          600: '#e11d48',
-          700: '#be123c',
-        },
+        bg: token('bg'),
+        surface: token('surface'),
+        alt: token('alt'),
+        line: token('line'),
+        ink: token('ink'),
+        muted: token('muted'),
+        subtle: token('subtle'),
+        accent: token('accent'),
+        onaccent: token('onaccent'),
+        flowout: token('flowout'),
+        danger: token('danger'),
+        success: token('success'),
+        warn: token('warn'),
+        info: token('info'),
       },
+      textColor: { accent: token('accent-text') },
       fontFamily: {
-        sans: [
-          '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"',
-          '"Helvetica Neue"', 'Arial', 'sans-serif',
-        ],
+        sans: ['"Instrument Sans"', '-apple-system', 'BlinkMacSystemFont', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
+      boxShadow: { card: 'var(--card-shadow)' },
     },
   },
   plugins: [],

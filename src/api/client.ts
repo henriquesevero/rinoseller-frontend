@@ -1,4 +1,4 @@
-import type { BrandCatalog, CapitalContribution, CapitalMovementType, Client, Expense, Order, OrderItem, Product, Quote } from '../types'
+import type { BrandCatalog, CapitalContribution, CapitalMovementType, Client, Expense, Order, Product, Quote } from '../types'
 import type { AuthUser } from '../contexts/AuthContext'
 
 const BASE = '/api'
@@ -39,6 +39,15 @@ export const createUser = (data: { name: string; email: string; password: string
 export const updateUser = (id: string, data: { name: string; email: string; active: boolean }) =>
   request<AuthUser>(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(data) })
 
+export const updateMyName = (name: string) =>
+  request<AuthUser>('/auth/me', { method: 'PATCH', body: JSON.stringify({ name }) })
+
+export const changeMyPassword = (currentPassword: string, newPassword: string) =>
+  request<{ message: string }>('/auth/me/password', {
+    method: 'POST',
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  })
+
 export const deleteMyAccount = () =>
   request<{ message: string }>('/auth/me', { method: 'DELETE' })
 
@@ -49,6 +58,9 @@ export const getProducts = () =>
 
 export const createProduct = (p: Omit<Product, 'id'>) =>
   request<Product>('/products', { method: 'POST', body: JSON.stringify(p) })
+
+export const updateProduct = (id: string, p: Omit<Product, 'id'>) =>
+  request<Product>(`/products/${id}`, { method: 'PATCH', body: JSON.stringify(p) })
 
 export const updatePrice = (id: string, price: number) =>
   request<{ message: string }>(`/products/${id}/price`, {
@@ -75,12 +87,6 @@ export const deleteProduct = (id: string) =>
 
 export const getOrders = () =>
   request<Order[]>('/orders')
-
-export const createOrder = (order: {
-  client_name: string
-  client_phone: string
-  items: Pick<OrderItem, 'product_id' | 'quantity'>[]
-}) => request<Order>('/orders', { method: 'POST', body: JSON.stringify(order) })
 
 // ── Clients ───────────────────────────────────────────────────────────────────
 
@@ -141,9 +147,12 @@ export const createQuote = (data: {
   discount_value?: number
 }) => request<Quote>('/quotes', { method: 'POST', body: JSON.stringify(data) })
 
-export const updateQuoteItems = (id: string, data: {
+export const updateQuote = (id: string, data: {
   client_id: string
-  items: { product_id: string; quantity: number }[]
+  items: { product_id: string; quantity: number; unit_price: number }[]
+  notes: string
+  payment_type: string
+  installments: number
   discount_type?: string
   discount_value?: number
 }) => request<Quote>(`/quotes/${id}/items`, { method: 'PATCH', body: JSON.stringify(data) })

@@ -27,6 +27,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('light')
       root.classList.add('dark')
     }
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = theme === 'dark' ? '#080808' : '#f5f5f7'
   }, [theme])
 
   const toggleHideValues = () =>

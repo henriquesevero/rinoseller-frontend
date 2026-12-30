@@ -34,11 +34,6 @@ export interface Order {
   created_at: string
 }
 
-export interface CartItem {
-  product: Product
-  quantity: number
-}
-
 export interface Client {
   id: string
   name: string
@@ -123,4 +118,5 @@ export interface Quote {
   created_at: string
   approved_at?: string
   invoiced_at?: string
+  delivered_at?: string
 }
