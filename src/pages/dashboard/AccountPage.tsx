@@ -83,6 +83,7 @@ export function AccountPage() {
 }
 
 function PasswordSheet({ onClose }: { onClose: () => void }) {
+  const { keepSession } = useAuth()
   const { toast } = useFeedback()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
@@ -91,7 +92,7 @@ function PasswordSheet({ onClose }: { onClose: () => void }) {
   const save = async () => {
     setSaving(true)
     try {
-      await changeMyPassword(current, next)
+      keepSession((await changeMyPassword(current, next)).token)
       toast('Senha trocada')
       onClose()
     } catch (e) {

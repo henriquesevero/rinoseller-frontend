@@ -43,7 +43,7 @@ export const updateMyName = (name: string) =>
   request<AuthUser>('/auth/me', { method: 'PATCH', body: JSON.stringify({ name }) })
 
 export const changeMyPassword = (currentPassword: string, newPassword: string) =>
-  request<{ message: string }>('/auth/me/password', {
+  request<{ token: string }>('/auth/me/password', {
     method: 'POST',
     body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
   })

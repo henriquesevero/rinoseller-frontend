@@ -1,3 +1,5 @@
+import { LogoMark } from './Logo'
+
 interface SplashScreenProps {
   fadingOut: boolean
 }
@@ -10,11 +12,7 @@ export function SplashScreen({ fadingOut }: SplashScreenProps) {
       }`}
     >
       <div className="relative flex flex-col items-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-accent/15 border border-accent/40 flex items-center justify-center animate-[splash-pulse_1.1s_ease-in-out_infinite]">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" className="text-accent">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
-        </div>
+        <LogoMark className="size-20 rounded-[22px] animate-[splash-pulse_1.1s_ease-in-out_infinite]" />
         <span className="text-ink font-medium text-lg tracking-wide">RinoSeller</span>
       </div>
       <style>{`

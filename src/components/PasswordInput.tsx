@@ -14,6 +14,8 @@ export function PasswordInput({ value, onChange, placeholder, autoComplete }: Pr
     <div className="relative">
       <input
         type={visible ? 'text' : 'password'}
+        name={autoComplete}
+        autoCapitalize="none"
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}

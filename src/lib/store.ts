@@ -51,6 +51,13 @@ export async function refresh(...keys: Collection[]): Promise<void> {
   await Promise.all(keys.map(load))
 }
 
+/** Ao voltar para o app, atualiza o que já estava carregado e ficou antigo. */
+export function refreshStale() {
+  entries.forEach((entry, key) => {
+    if (Date.now() - entry.loadedAt > FRESH_MS && !pending.has(key)) void load(key)
+  })
+}
+
 export function clearData() {
   session++
   entries.clear()

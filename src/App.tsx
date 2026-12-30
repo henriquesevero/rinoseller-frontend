@@ -1,8 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { FeedbackProvider } from './components/Feedback'
 import { ProtectedRoute } from './components/ProtectedRoute'
-import { AuthProvider } from './contexts/AuthContext'
+import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { SettingsProvider } from './contexts/SettingsContext'
+import { isAppMode } from './lib/appMode'
 import { DashboardLayout } from './pages/DashboardLayout'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LandingPage } from './pages/LandingPage'
@@ -27,6 +28,12 @@ const MOVED: Record<string, string> = {
   orcamentos: 'vendas', 'pedidos-venda': 'vendas', catalogos: 'materiais', tabelas: 'materiais', documentacoes: 'materiais', perfil: 'conta',
 }
 
+function Entry() {
+  const { isAuthenticated } = useAuth()
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
+  return isAppMode() ? <Navigate to="/login" replace /> : <LandingPage />
+}
+
 export default function App() {
   return (
     <SettingsProvider>
@@ -34,7 +41,7 @@ export default function App() {
         <FeedbackProvider>
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<LandingPage />} />
+              <Route path="/" element={<Entry />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />

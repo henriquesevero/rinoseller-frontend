@@ -5,6 +5,7 @@ import { Logo } from '../components/Logo'
 import { UserAvatar } from '../components/UserAvatar'
 import { cx } from '../components/ui'
 import { useAuth } from '../contexts/AuthContext'
+import { refreshStale } from '../lib/store'
 import { hasAccess, trialDaysLeft } from '../utils/subscription'
 
 interface NavEntry { to: string; label: string; icon: LucideIcon; end?: boolean }
@@ -38,6 +39,17 @@ export function DashboardLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
+  useEffect(() => {
+    const onReturn = () => {
+      if (document.visibilityState !== 'visible') return
+      void refreshUser()
+      refreshStale()
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const days = trialDaysLeft(user)
   const inMain = MAIN.some(n => (n.end ? pathname === n.to : pathname.startsWith(n.to)))
 
@@ -66,18 +78,18 @@ export function DashboardLayout() {
         </NavLink>
       </aside>
 
-      <main className={cx('pt-[env(safe-area-inset-top)] lg:pb-0', !isSaleForm && 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]')}>
+      <main className={cx('pt-[env(safe-area-inset-top)] lg:pb-0', !isSaleForm && 'pb-[calc(3.5rem+max(6px,env(safe-area-inset-bottom)*0.5))]')}>
         {blocked ? null : <Outlet />}
       </main>
 
       {!isSaleForm && !isBilling && (
-        <nav aria-label="Menu principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-bg lg:hidden">
+        <nav aria-label="Menu principal" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-bg pb-[max(6px,calc(env(safe-area-inset-bottom)*0.5))] lg:hidden">
           {[...MAIN, MORE].map(({ to, label, icon: Icon, end }) => {
             const active = to === MORE.to ? !inMain : end ? pathname === to : pathname.startsWith(to)
             return (
-              <NavLink key={to} to={to} aria-current={active ? 'page' : undefined} className="flex flex-1 flex-col items-center gap-0.5 pb-2 pt-1.5">
-                <span className={cx('flex h-8 w-14 items-center justify-center rounded-full', active ? 'bg-accent text-onaccent' : 'text-subtle')}><Icon className="size-5" /></span>
-                <span className={cx('text-[11px]', active ? 'font-semibold text-accent' : 'font-medium text-subtle')}>{label}</span>
+              <NavLink key={to} to={to} aria-current={active ? 'page' : undefined} className="flex flex-1 flex-col items-center gap-[3px] pb-1 pt-1.5">
+                <span className={cx('flex h-7 w-[46px] items-center justify-center rounded-full', active ? 'bg-accent text-onaccent' : 'text-subtle')}><Icon className="size-[18px]" /></span>
+                <span className={cx('text-[11px] leading-[14px]', active ? 'font-semibold text-ink' : 'font-medium text-subtle')}>{label}</span>
               </NavLink>
             )
           })}

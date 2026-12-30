@@ -19,12 +19,23 @@ interface AuthCtx {
   login(email: string, password: string): Promise<{ ok: boolean; error?: string; code?: string }>
   logout(): void
   refreshUser(): Promise<AuthUser | null>
+  keepSession(token: string): void
 }
 
 const Ctx = createContext<AuthCtx | null>(null)
 
 const TOKEN_KEY = 'korav_token'
 const USER_KEY  = 'korav_user'
+
+const RENEW_AFTER = 24 * 60 * 60
+
+function needsRenewal(token: string) {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const { iat } = JSON.parse(atob(payload)) as { iat: number }
+    return Date.now() / 1000 - iat > RENEW_AFTER
+  } catch { return false }
+}
 
 function loadStored(): { user: AuthUser | null; token: string | null } {
   try {
@@ -73,11 +84,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const currentToken = localStorage.getItem(TOKEN_KEY)
     if (!currentToken) return null
     try {
-      const res = await fetch('/api/auth/me', {
+      const renew = needsRenewal(currentToken)
+      const res = await fetch(renew ? '/api/auth/refresh' : '/api/auth/me', {
+        method: renew ? 'POST' : 'GET',
         headers: { Authorization: `Bearer ${currentToken}` },
       })
       if (!res.ok) return null
-      const fresh = (await res.json()) as AuthUser
+      const body = await res.json()
+      if (localStorage.getItem(TOKEN_KEY) !== currentToken) return null
+      if (renew) {
+        localStorage.setItem(TOKEN_KEY, body.token)
+        setToken(body.token)
+      }
+      const fresh = (renew ? body.user : body) as AuthUser
       localStorage.setItem(USER_KEY, JSON.stringify(fresh))
       setUser(fresh)
       return fresh
@@ -86,8 +105,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const keepSession = (next: string) => {
+    localStorage.setItem(TOKEN_KEY, next)
+    setToken(next)
+  }
+
   return (
-    <Ctx.Provider value={{ user, token, isAuthenticated: !!token, login, logout, refreshUser }}>
+    <Ctx.Provider value={{ user, token, isAuthenticated: !!token, login, logout, refreshUser, keepSession }}>
       {children}
     </Ctx.Provider>
   )
